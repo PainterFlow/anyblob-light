@@ -1,0 +1,421 @@
+/* Anyblob Light for Anytype Desktop 0.58.0
+   Edit these settings, save the file, then reload Anytype. */
+:root {
+    --blob-font: "Inter", system-ui, sans-serif;
+    --blob-code-font: "Cascadia Code", Consolas, monospace;
+    --blob-accent: #27a879;
+    --blob-favorite: #ffb347;
+    --blob-column-width: 246px;
+    --header-image-height: 120px;
+    /* In Anytype use the full file:/// URL as described in README.md. */
+    --header-image: url("./blob-space-banner.png");
+}
+
+/* Adapted from BlobUI dev on 2026-12-17.
+   BlobUI - original author Adrian Orlik
+   Copyright (C) 2026 Adrian Orlik
+   GPL-3.0-only with the section 7(b) attribution term in LICENSE. */
+
+/* Anytype 0.58 uses these colors for focus rings, status labels and selections. */
+html:root {
+    --color-system-accent-100: var(--blob-accent);
+    --color-system-accent-125: color-mix(in srgb, var(--blob-accent) 85%, black);
+    --color-system-accent-50: color-mix(in srgb, var(--blob-accent) 75%, white);
+    --color-system-accent-25: color-mix(in srgb, var(--blob-accent) 50%, white);
+    --color-system-highlight: color-mix(in srgb, var(--blob-accent) 15%, transparent);
+    --color-system-selection: color-mix(in srgb, var(--blob-accent) 25%, transparent);
+    --color-system-drop-zone: var(--color-system-selection);
+}
+
+/* Dark Mode+ */
+html:root.themeDark {
+    --color-bg-primary: #191918;
+    --color-bg-primary-90: rgb(25 25 24 / 90%);
+    --color-bg-secondary: #1c1c1b;
+}
+
+html.themeDark #page .socialBlock {
+    background: linear-gradient(180deg, transparent 3.62%, var(--color-bg-primary) 68.18%);
+}
+
+* {
+    font-family: var(--blob-font) !important;
+}
+
+:is(.textCode :is(#value, .value), markupcode, pre, code),
+:is(.textCode :is(#value, .value), markupcode, pre, code) * {
+    font-family: var(--blob-code-font) !important;
+}
+
+/* Disable BlobUI's tab, link and object hover previews. */
+#preview.previewWrapper:has(.previewTab, .previewLink, .previewDefault, .previewObject) {
+    display: none !important;
+}
+
+#widget-home>div>div>div>div>div.icon.settingsHome.iconColor.iconColor-red.hasSvg {
+    color: var(--blob-accent) !important;
+}
+/* One oversized image on the fixed header, behind the scrolling content. */
+.sidebar .sidebarPage.pageWidget>.head.isDefault,
+.sidebar .sidebarPage.pageWidgetManage>.head.isDefault {
+    background: transparent !important;
+    z-index: auto !important;
+    box-sizing: border-box;
+    align-items: flex-start;
+    padding: 9px 9px 0 21px;
+}
+
+.sidebar .sidebarPage.pageWidget>.head.isDefault::after,
+.sidebar .sidebarPage.pageWidgetManage>.head.isDefault::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12px;
+    right: 0;
+    width: auto;
+    border-radius: 12px 0 0 4px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    height: var(--header-image-height);
+    background: var(--header-image) center top / cover no-repeat !important;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 1;
+    transition: opacity 200ms ease;
+}
+
+/* Keep the banner hidden until space content mounts, then allow Anytype's
+   initial scroll restoration and its 200ms opacity fade to finish. This
+   selector must not depend on isScrolled, so scrolling cannot restart it. */
+.sidebar .sidebarPage.pageWidget>.head.isDefault::after {
+    visibility: hidden;
+}
+
+.sidebar .sidebarPage.pageWidget:has(.widget.widgetSpace .iconHead)>.head.isDefault::after {
+    animation:
+        blobui-sidebar-banner-ready 0s linear 500ms both,
+        blobui-sidebar-banner-fade 200ms ease 500ms both;
+}
+
+@keyframes blobui-sidebar-banner-ready {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+}
+
+/* Fade the banner's pixels without replacing opacity, which Anytype uses
+   below to fade it out while the sidebar scrolls. */
+@keyframes blobui-sidebar-banner-fade {
+    from { filter: opacity(0); }
+    to { filter: opacity(1); }
+}
+
+/* Put header controls and scrollable widgets above the image. */
+.sidebar .sidebarPage.pageWidget>.head.isDefault>*,
+.sidebar .sidebarPage.pageWidgetManage>.head.isDefault>* {
+    position: relative;
+    top: -1px;
+    z-index: 1;
+}
+
+.sidebar .sidebarPage.pageWidget>.body,
+.sidebar .sidebarPage.pageWidgetManage>.body {
+    position: relative;
+    z-index: 1;
+}
+
+/* The space widget no longer paints a separate image or gradient. */
+.sidebar .sidebarPage .widget.widgetSpace {
+    background: transparent !important;
+}
+
+.sidebar .sidebarPage .widget.widgetSpace::after {
+    background: none !important;
+}
+
+/* Anytype toggles this class when the sidebar scrolls. */
+.sidebar .sidebarPage.pageWidget.isScrolled>.head.isDefault::after,
+.sidebar .sidebarPage.pageWidgetManage.isScrolled>.head.isDefault::after {
+    opacity: 0;
+}
+
+/* Start the scrollbar below the image without moving the scrolling content.
+   The fixed header is 52px tall; add a 4px gap below the image. */
+.sidebar .sidebarPage.pageWidget>.body::-webkit-scrollbar-track,
+.sidebar .sidebarPage.pageWidgetManage>.body::-webkit-scrollbar-track {
+    margin-top: max(0px, calc(var(--header-image-height) - 52px + 4px)) !important;
+}
+
+/* Hide the native scrollbar on the vault sidebar in both layouts. Leave
+   overflow behavior intact so wheel and keyboard scrolling still work. */
+#sidebarPageVault.customScrollbar,
+#sidebarPageVault.customScrollbar .body,
+#sidebarPageVault.customScrollbar .scrollArea,
+#sidebarPageVault.customScrollbar .ReactVirtualized__Grid {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+#sidebarPageVault.customScrollbar::-webkit-scrollbar,
+#sidebarPageVault.customScrollbar .body::-webkit-scrollbar,
+#sidebarPageVault.customScrollbar .scrollArea::-webkit-scrollbar,
+#sidebarPageVault.customScrollbar .ReactVirtualized__Grid::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Align the search and create/edit controls with the widgets' right edge. */
+.sidebar .sidebarPage .spaceName {
+    padding-right: 0 !important;
+}
+
+/* Amber star when this object is a favorite. */
+#button-header-favorite.menuActionUnfav {
+    color: var(--blob-favorite) !important;
+}
+
+#button-header-favorite.menuActionUnfav.withBackground {
+    background-color: color-mix(in srgb, var(--blob-favorite) 15%, transparent) !important;
+}
+
+/* Use the configured accent for the selected properties button. */
+#button-header-relation.active {
+    color: var(--blob-accent) !important;
+}
+
+/* Recolor checked property icons only when a custom accent is selected. */
+.icon.markerCheckbox2.iconColor-accent100,
+.icon.menuBlockTextCheckbox {
+    color: var(--blob-accent) !important;
+}
+
+.markers .marker.markerCheckbox.active {
+    color: var(--blob-accent) !important;
+}
+/* Reuse the configured accent for database actions and active filters. */
+.button.accent:not(.disabled) {
+    background: var(--blob-accent) !important;
+}
+
+.blocks .block.blockDataview .dataviewControls .icon.btn-filter.on,
+.blocks .block.blockDataview .dataviewControls .icon.btn-sort.on {
+    color: var(--blob-accent) !important;
+}
+
+.blocks .block.blockDataview .dataviewControls .icon.btn-filter .bullet {
+    background-color: var(--blob-accent) !important;
+}
+
+.blocks .block.blockDataview .dataviewFilters > .sides .filterItem.isActive {
+    color: var(--blob-accent) !important;
+    background-color: color-mix(in srgb, var(--blob-accent) 15%, transparent) !important;
+}
+
+.blocks .block.blockDataview .dataviewFilters > .sides .filterItem.isActive .icon.hasSvg {
+    color: var(--blob-accent) !important;
+}
+
+.blocks .block.blockDataview .dataviewFilters > .sides .filterItem.isActive .icon.relation {
+    background-color: var(--blob-accent) !important;
+}
+
+/* Tint the sync network badge and synced status checks with the same accent. */
+.menus .menu.menuSyncStatus .icons .iconWrapper.c-accent100 {
+    color: var(--blob-accent) !important;
+}
+
+.menus .menu.menuSyncStatus .icons .iconWrapper.c-accent100 .iconBg {
+    background: color-mix(in srgb, var(--blob-accent) 15%, transparent) !important;
+}
+
+.menus .menu.menuSyncStatus .icons .iconWrapper.c-accent100 .label,
+.menus .menu.menuSyncStatus .items .sides .side.right .icon.c-synced {
+    color: var(--blob-accent) !important;
+}
+
+.menus .menu.menuSyncStatus .icons .iconWrapper.c-accent100 .icon.iconColor-accent100 {
+    color: var(--blob-accent) !important;
+}
+
+/* Only the spinning sync icon is accented; the idle header icon keeps its theme color. */
+.sync .icon.syncing {
+    color: var(--blob-accent) !important;
+}
+
+/* Tint the publish membership banner with the configured accent. */
+.menus .menu.menuPublish .incentiveBanner,
+html.themeDark .menus .menu.menuPublish .incentiveBanner {
+    background-color: color-mix(in srgb, var(--blob-accent) 15%, transparent) !important;
+}
+
+/* Use the configured accent for the selected membership option. */
+.settingsPageContainer > .pageSettingsMembership .membershipIntro .switchWrapper .label.active span {
+    color: var(--blob-accent) !important;
+}
+
+/* Use the configured accent for the Membership settings Join caption. */
+#item-membership > .caption.join {
+    color: var(--blob-accent) !important;
+}
+
+/* Use the configured accent for active blue toggles. */
+html .switch.active.blue {
+    background-color: var(--blob-accent);
+}
+
+/* Tint the active properties button; inactive hover keeps Anytype's grey. */
+#button-header-relation.active.withBackground {
+    background-color: color-mix(in srgb, var(--blob-accent) 15%, transparent) !important;
+}
+
+/* Use the configured accent for the selected date bubble. */
+#menuCalendar .calendarSelect .day.active {
+    background-color: var(--blob-accent) !important;
+}
+
+/* Keep today's number on the configured accent, including weekend dates. */
+#menuCalendar .calendarSelect .day.today:not(.active) > .inner {
+    color: var(--blob-accent) !important;
+}
+
+/* Keep the date's upstream position and shrink only the active-day background. */
+.viewContent.viewCalendar .day.active > .head > .number > .inner {
+    position: relative;
+    z-index: 0;
+    background-color: transparent !important;
+}
+
+.viewContent.viewCalendar .day.active > .head > .number > .inner::before {
+    content: "";
+    position: absolute;
+    inset: 1px 4px 5px;
+    z-index: -1;
+    border-radius: 999px;
+    background-color: var(--blob-accent);
+}
+
+/* Keep the overflow-menu date text in place while shortening only its bubble. */
+#menuCalendarDay .content > .wrap.active > .head > .number {
+    position: relative;
+    z-index: 0;
+    background-color: transparent !important;
+}
+
+#menuCalendarDay .content > .wrap.active > .head > .number::before {
+    content: "";
+    position: absolute;
+    inset-block: 2px;
+    inset-inline: 0;
+    z-index: -1;
+    border-radius: 999px;
+    background-color: var(--blob-accent);
+}
+
+/* Move the widget calendar's today number and event dot onto the configured accent. */
+.widget .viewCalendar .day.today {
+    color: var(--blob-accent) !important;
+}
+
+.widget .viewCalendar .day.today > .inner .bullet {
+    background: var(--blob-accent) !important;
+}
+
+/* Balanced board */
+.viewContent.viewBoard #columns.columns {
+    column-gap: 8px;
+}
+
+.viewContent.viewBoard #columns.columns > .column > .head {
+    padding-block: 6px;
+}
+
+.viewContent.viewBoard #columns.columns > .column > .body > .bg > .card {
+    width: calc(100% - 2px);
+    margin-bottom: 6px;
+}
+
+.viewContent.viewBoard #columns.columns > .column > .body > .bg > .card:last-child {
+    margin-bottom: 0;
+}
+
+.viewContent.viewBoard #columns.columns > .column {
+    width: var(--blob-column-width);
+}
+
+.viewContent.viewBoard #columns.columns > .column > .body > .bg > .card:not(.add) .cardContent > .inner {
+    padding: 8px;
+}
+
+/* Search matches follow the accent independently of selection backgrounds. */
+markupsearch {
+    color: var(--blob-accent) !important;
+}
+
+/* Include code themes and outgoing chat bubbles without changing selected glyphs.
+   PDF line breaks deliberately keep their transparent native selection. */
+*:not(br)::selection {
+    background-color: var(--color-system-selection) !important;
+}
+
+.selectionTarget.isSelectionSelected::after,
+.block.isSelectionSelected > .wrapContent > .selectionTarget::after,
+.selectionTarget.isKeyboardFocused::after,
+.listObject .table .row.isSelectionSelected,
+#selection-rect,
+.blocks .block.blockTable #selectionFrameContainer .selectionFrame.tableSelection,
+markupsearch.active {
+    background-color: var(--color-system-selection) !important;
+}
+
+#selection-rect {
+    border-color: var(--blob-accent) !important;
+}
+
+.blocks .block.blockTable #selectionFrameContainer .selectionFrame {
+    border-color: color-mix(in srgb, var(--blob-accent) 75%, white) !important;
+}
+
+/* Local tokens preserve native geometry and intentionally suppressed outlines. */
+.cell.isEditing .cellContent,
+.cellContent.isEditing,
+.blocks .block.blockTable .cell.isHighlightedCell .icon.menu .inner,
+.blocks .block.blockTable .table.isClone,
+.menus .menu.menuDataviewText:not(.withTitle).show #input,
+.settingsPageContainer > .pageSettingsPersonal .colorScheme .btn.active .bg {
+    --color-system-accent-50: color-mix(in srgb, var(--blob-accent) 75%, white);
+    --color-system-accent-25: color-mix(in srgb, var(--blob-accent) 75%, white);
+}
+
+/* Both the narrow handle and its expanded ellipsis share this pseudo-element. */
+.blocks .block.blockTable .handle .inner::after,
+.blocks .block.blockTable .table.isClone .handleColumn {
+    --color-system-accent-100: var(--blob-accent);
+}
+
+.dropTarget.isOver.middle,
+.editorControls.isDraggingOver,
+.widget > .dropTarget.targetHead.isOver .sides::after,
+.menus .menu:is(.menuSmile, .menuBlockCover, .menuBlockMedia) .dropzone.isDraggingOver {
+    background: var(--color-system-selection) !important;
+}
+
+/* Insertion lines have separate implementations for blocks, records and widgets. */
+.dropTarget.isOver,
+.dragbox .isDraggable.isOver,
+.commentSection .decoratorDropIndicator {
+    --color-control-accent: var(--blob-accent);
+}
+
+/* Ordinary Windows carets follow text color. Do not replace them with an accent. */
+@media (forced-colors: active) {
+    *:not(br)::selection {
+        background-color: Highlight !important;
+        color: HighlightText;
+    }
+    html:root {
+        --color-system-selection: Highlight;
+    }
+    #selection-rect {
+        border-color: Highlight !important;
+    }
+}
