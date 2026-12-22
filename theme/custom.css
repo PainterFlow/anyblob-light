@@ -219,13 +219,25 @@ html.themeDark #page .socialBlock {
     background-color: var(--blob-accent) !important;
 }
 
+/* Anytype uses blue tokens for shortcut hover and keyboard navigation. */
+.popup.popupShortcut .item.canEdit:not(.isEditing):not(.hasError):is(:hover, .hover) {
+    --color-very-light-blue: var(--color-system-highlight);
+    --color-blue: var(--blob-accent);
+}
+
 /* Tint the sync network badge and synced status checks with the same accent. */
 .menus .menu.menuSyncStatus .icons .iconWrapper.c-accent100 {
     color: var(--blob-accent) !important;
 }
 
-.menus .menu.menuSyncStatus .icons .iconWrapper.c-accent100 .iconBg {
-    background: color-mix(in srgb, var(--blob-accent) 15%, transparent) !important;
+.menus .menu.menuSyncStatus .icons:not(.withOpenTab) .iconWrapper.c-accent100 .iconBg {
+    background: var(--color-system-highlight) !important;
+}
+
+/* The open tab and its curved corners share the panel background. */
+.menus .menu.menuSyncStatus .icons .iconWrapper.isOpen .iconBg,
+.menus .menu.menuSyncStatus .syncTabPanel.isOpen {
+    --color-shape-tertiary: var(--color-system-highlight);
 }
 
 .menus .menu.menuSyncStatus .icons .iconWrapper.c-accent100 .label,
